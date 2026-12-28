@@ -26,23 +26,29 @@ describe("smoothValue", () => {
 });
 
 describe("evaluateMouthShape", () => {
-  it("rewards an open jaw for A and Ă and nudges a closed mouth", () => {
-    expect(evaluateMouthShape(shapes({ jawOpen: 0.8 }), "A").score).toBeCloseTo(0.8);
-    expect(evaluateMouthShape(shapes({ jawOpen: 0.8 }), "A").cue).toBe("Khẩu hình đẹp rồi!");
+  it("scores a wide-open jaw near full for A and Ă and nudges a closed mouth", () => {
+    // A comfortable wide "A" (jawOpen ~0.42) should read as a full shape, not ~42%.
+    expect(evaluateMouthShape(shapes({ jawOpen: 0.42 }), "A").score).toBeCloseTo(1);
+    expect(evaluateMouthShape(shapes({ jawOpen: 0.42 }), "A").cue).toBe("Khẩu hình đẹp rồi!");
+    // A half-open mouth lands mid-range.
+    expect(evaluateMouthShape(shapes({ jawOpen: 0.26 }), "A").score).toBeCloseTo(0.5);
     expect(evaluateMouthShape(shapes({ jawOpen: 0.1 }), "Ă").cue).toBe("Há miệng to hơn chút nhé!");
   });
   it("rewards rounded lips for O, Ô and U", () => {
-    const result = evaluateMouthShape(shapes({ mouthFunnel: 0.2, mouthPucker: 0.6 }), "U");
-    expect(result.score).toBeCloseTo(0.6);
+    const result = evaluateMouthShape(shapes({ mouthFunnel: 0.2, mouthPucker: 0.5 }), "U");
+    expect(result.score).toBeCloseTo(1);
     expect(result.cue).toBe("Chu môi tròn xinh quá!");
+    expect(evaluateMouthShape(shapes({ mouthPucker: 0.12 }), "O").cue).toBe(
+      "Chu môi tròn nhỏ lại nhé!",
+    );
   });
   it("rewards a wide smile for I, Ê and E", () => {
     const result = evaluateMouthShape(shapes({ mouthSmileLeft: 0.5, mouthSmileRight: 0.5 }), "I");
-    expect(result.score).toBeCloseTo(0.5);
+    expect(result.score).toBeCloseTo(0.88, 1);
     expect(result.cue).toBe("Khẩu hình đẹp rồi!");
   });
   it("reads the base vowel through a tone mark", () => {
-    expect(evaluateMouthShape(shapes({ jawOpen: 0.9 }), "Á").score).toBeCloseTo(0.9);
+    expect(evaluateMouthShape(shapes({ jawOpen: 0.42 }), "Á").score).toBeCloseTo(1);
   });
 });
 

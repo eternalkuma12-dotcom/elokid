@@ -34,6 +34,19 @@ function scoreOf(map: Map<string, number>, name: string): number {
   return map.get(name) ?? 0;
 }
 
+/**
+ * Rescale a raw blendshape so a correct, comfortable shape reads near 1.0.
+ * MediaPipe blendshapes rarely approach 1.0 — `jawOpen` tops out around 0.4–0.5
+ * for a mouth opened wide for "A" — so showing the raw value made a good "A"
+ * stall near 50% while rounded/smiling shapes (funnel, pucker, smile) hit 90%.
+ * `floor` is where scoring starts; `target` is the value that counts as a full,
+ * well-formed shape and maps to 1.0.
+ */
+function scaleShape(raw: number, floor: number, target: number): number {
+  if (target <= floor) return clamp01(raw);
+  return clamp01((raw - floor) / (target - floor));
+}
+
 type ShapeGroup = "open" | "round" | "wide" | "neutral";
 
 function groupFor(symbol: string): ShapeGroup {
@@ -56,31 +69,31 @@ export function evaluateMouthShape(
   for (const shape of blendshapes) map.set(shape.categoryName, shape.score);
 
   const group = groupFor(targetSymbol);
-  let score = 0;
 
   if (group === "open") {
-    score = scoreOf(map, "jawOpen");
-    const cue = score >= 0.55 ? "Khẩu hình đẹp rồi!" : "Há miệng to hơn chút nhé!";
-    return { score: clamp01(score), cue };
+    const score = scaleShape(scoreOf(map, "jawOpen"), 0.1, 0.42);
+    const cue = score >= 0.6 ? "Khẩu hình đẹp rồi!" : "Há miệng to hơn chút nhé!";
+    return { score, cue };
   }
 
   if (group === "round") {
-    score = Math.max(scoreOf(map, "mouthFunnel"), scoreOf(map, "mouthPucker"));
-    const cue = score >= 0.45 ? "Chu môi tròn xinh quá!" : "Chu môi tròn nhỏ lại nhé!";
-    return { score: clamp01(score), cue };
+    const raw = Math.max(scoreOf(map, "mouthFunnel"), scoreOf(map, "mouthPucker"));
+    const score = scaleShape(raw, 0.12, 0.5);
+    const cue = score >= 0.6 ? "Chu môi tròn xinh quá!" : "Chu môi tròn nhỏ lại nhé!";
+    return { score, cue };
   }
 
   if (group === "wide") {
     const smile = (scoreOf(map, "mouthSmileLeft") + scoreOf(map, "mouthSmileRight")) / 2;
     const stretch = (scoreOf(map, "mouthStretchLeft") + scoreOf(map, "mouthStretchRight")) / 2;
-    score = Math.max(smile, stretch);
-    const cue = score >= 0.4 ? "Khẩu hình đẹp rồi!" : "Cười kéo môi sang ngang nhé!";
-    return { score: clamp01(score), cue };
+    const score = scaleShape(Math.max(smile, stretch), 0.12, 0.55);
+    const cue = score >= 0.6 ? "Khẩu hình đẹp rồi!" : "Cười kéo môi sang ngang nhé!";
+    return { score, cue };
   }
 
   // Neutral sounds (Â, Ơ, Ư, consonants): reward a relaxed, slightly open mouth.
-  score = scoreOf(map, "jawOpen");
-  return { score: clamp01(score), cue: "Môi thả lỏng, nói nhẹ nhàng nhé!" };
+  const score = scaleShape(scoreOf(map, "jawOpen"), 0.06, 0.3);
+  return { score, cue: "Môi thả lỏng, nói nhẹ nhàng nhé!" };
 }
 
 /** Check the child sits centred in the frame at a comfortable distance. */

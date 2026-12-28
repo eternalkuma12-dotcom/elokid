@@ -478,7 +478,6 @@ function WordPractice({
     setFeedback("");
     setShowSimulation(false);
     setListening(true);
-    if (loadConsent().saveClips) void startClip();
     try {
       startedAt.current = Date.now();
       rec.start();
@@ -486,7 +485,12 @@ function WordPractice({
       setListening(false);
       setFeedback("unsupported");
       setShowSimulation(true);
+      return;
     }
+    // Start the clip recorder only after recognition holds the mic. Grabbing the mic
+    // for a MediaRecorder first can make SpeechRecognition fail with audio-capture
+    // on devices that can't share the microphone between the two.
+    if (loadConsent().saveClips) void startClip();
   };
 
   return (

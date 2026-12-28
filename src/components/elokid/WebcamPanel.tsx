@@ -17,8 +17,9 @@ const LIP_IDS = [
   88, 178, 87, 14, 317, 402, 318, 324, 308, 191, 80, 81, 82, 13, 312, 311, 310, 415,
 ];
 
-// Pinned to the installed @mediapipe/tasks-vision version so a CDN bump never breaks the WASM load.
-const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
+// Must match the installed @mediapipe/tasks-vision version exactly: the JS loader and
+// the CDN WASM are version-locked, and a mismatch makes FaceLandmarker fail to init.
+const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
 const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 

@@ -60,6 +60,13 @@ function groupFor(symbol: string): ShapeGroup {
 /**
  * Score how well the measured mouth shape matches the target sound and return a
  * short, friendly Vietnamese cue for the child.
+ *
+ * Each vowel group has a signature feature (A → open jaw, O → rounded lips,
+ * I → wide smile), but those features overlap: saying "O" also drops the jaw, so
+ * scoring "A" on `jawOpen` alone let a rounded "O" read as a perfect "A". To tell
+ * the vowels apart we measure all three shapes and subtract a penalty when a
+ * *different* vowel's signature is showing — openness only counts as "A" when the
+ * lips are neither rounded nor stretched into a smile.
  */
 export function evaluateMouthShape(
   blendshapes: Blendshape[],
@@ -68,26 +75,55 @@ export function evaluateMouthShape(
   const map = new Map<string, number>();
   for (const shape of blendshapes) map.set(shape.categoryName, shape.score);
 
+  const openness = scaleShape(scoreOf(map, "jawOpen"), 0.1, 0.42);
+  const roundness = scaleShape(
+    Math.max(scoreOf(map, "mouthFunnel"), scoreOf(map, "mouthPucker")),
+    0.12,
+    0.5,
+  );
+  const smile = (scoreOf(map, "mouthSmileLeft") + scoreOf(map, "mouthSmileRight")) / 2;
+  const stretch = (scoreOf(map, "mouthStretchLeft") + scoreOf(map, "mouthStretchRight")) / 2;
+  const wideness = scaleShape(Math.max(smile, stretch), 0.12, 0.55);
+
+  // Final score is the signature feature minus the strongest competing signature,
+  // so a shape that belongs to another vowel can't score full marks here.
+  const discriminate = (base: number, ...penalties: number[]) =>
+    clamp01(base - Math.max(0, ...penalties));
+
   const group = groupFor(targetSymbol);
 
   if (group === "open") {
-    const score = scaleShape(scoreOf(map, "jawOpen"), 0.1, 0.42);
-    const cue = score >= 0.6 ? "Khẩu hình đẹp rồi!" : "Há miệng to hơn chút nhé!";
+    const score = discriminate(openness, 0.7 * roundness, 0.4 * wideness);
+    const cue =
+      roundness > openness
+        ? "Đừng chu môi, há miệng to nhé!"
+        : wideness > openness
+          ? "Đừng cười, há miệng to tròn nhé!"
+          : score >= 0.6
+            ? "Khẩu hình đẹp rồi!"
+            : "Há miệng to hơn chút nhé!";
     return { score, cue };
   }
 
   if (group === "round") {
-    const raw = Math.max(scoreOf(map, "mouthFunnel"), scoreOf(map, "mouthPucker"));
-    const score = scaleShape(raw, 0.12, 0.5);
-    const cue = score >= 0.6 ? "Chu môi tròn xinh quá!" : "Chu môi tròn nhỏ lại nhé!";
+    const score = discriminate(roundness, 0.7 * wideness);
+    const cue =
+      wideness > roundness
+        ? "Đừng cười, chu môi tròn nhé!"
+        : score >= 0.6
+          ? "Chu môi tròn xinh quá!"
+          : "Chu môi tròn nhỏ lại nhé!";
     return { score, cue };
   }
 
   if (group === "wide") {
-    const smile = (scoreOf(map, "mouthSmileLeft") + scoreOf(map, "mouthSmileRight")) / 2;
-    const stretch = (scoreOf(map, "mouthStretchLeft") + scoreOf(map, "mouthStretchRight")) / 2;
-    const score = scaleShape(Math.max(smile, stretch), 0.12, 0.55);
-    const cue = score >= 0.6 ? "Khẩu hình đẹp rồi!" : "Cười kéo môi sang ngang nhé!";
+    const score = discriminate(wideness, 0.7 * roundness, 0.4 * openness);
+    const cue =
+      roundness > wideness
+        ? "Đừng chu môi, cười sang ngang nhé!"
+        : score >= 0.6
+          ? "Khẩu hình đẹp rồi!"
+          : "Cười kéo môi sang ngang nhé!";
     return { score, cue };
   }
 

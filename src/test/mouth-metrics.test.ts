@@ -50,6 +50,25 @@ describe("evaluateMouthShape", () => {
   it("reads the base vowel through a tone mark", () => {
     expect(evaluateMouthShape(shapes({ jawOpen: 0.42 }), "Á").score).toBeCloseTo(1);
   });
+  it("does not give a rounded O a full score for A", () => {
+    // Saying "O" opens the jaw a bit too, but the rounded lips must stop it from
+    // reading as a perfect "A".
+    const rounded = shapes({ jawOpen: 0.3, mouthPucker: 0.5, mouthFunnel: 0.3 });
+    const result = evaluateMouthShape(rounded, "A");
+    expect(result.score).toBeLessThan(0.4);
+    expect(result.cue).toBe("Đừng chu môi, há miệng to nhé!");
+  });
+  it("does not give a wide smile a full score for A", () => {
+    const smiling = shapes({ jawOpen: 0.3, mouthSmileLeft: 0.6, mouthSmileRight: 0.6 });
+    const result = evaluateMouthShape(smiling, "A");
+    expect(result.score).toBeLessThan(0.4);
+    expect(result.cue).toBe("Đừng cười, há miệng to tròn nhé!");
+  });
+  it("does not give a wide smile a full score for O", () => {
+    const smiling = shapes({ mouthPucker: 0.4, mouthSmileLeft: 0.6, mouthSmileRight: 0.6 });
+    expect(evaluateMouthShape(smiling, "O").score).toBeLessThan(0.6);
+    expect(evaluateMouthShape(smiling, "O").cue).toBe("Đừng cười, chu môi tròn nhé!");
+  });
 });
 
 describe("evaluateFaceFraming", () => {

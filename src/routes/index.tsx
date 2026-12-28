@@ -9,6 +9,7 @@ import {
   Mic,
   PartyPopper,
   Send,
+  SpellCheck2,
   Star,
   Volume2,
 } from "lucide-react";
@@ -17,6 +18,8 @@ import { WebcamPanel } from "../components/elokid/WebcamPanel";
 import { RiverGame } from "../components/elokid/RiverGame";
 import { ArticulationCard } from "../components/elokid/ArticulationCard";
 import { isCorrectWord } from "../lib/pronounce";
+import { DanhVanPanel } from "../components/elokid/DanhVanPanel";
+import { getRecognitionCtor, type SR } from "../lib/speech-recognition";
 import { shouldOfferSpeechSimulation } from "../lib/speech";
 import { recordPractice, PROGRESS_CHANGED_EVENT, loadProgress } from "../lib/progress";
 import { loadConsent } from "../lib/consent";
@@ -69,27 +72,6 @@ export const Route = createFileRoute("/")({
 });
 
 const MAX_STARS = 5;
-
-type SpeechRecognitionResultEvent = {
-  resultIndex: number;
-  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
-};
-
-type SpeechRecognitionErrorEvent = {
-  error: string;
-};
-
-type SR = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-};
 
 type Feedback = "" | "ok" | "retry" | "unsupported" | "denied" | "mic-error";
 
@@ -263,6 +245,7 @@ function WordPractice({
   const [heard, setHeard] = useState("");
   const [feedback, setFeedback] = useState<Feedback>("");
   const [showSimulation, setShowSimulation] = useState(false);
+  const [showDanhVan, setShowDanhVan] = useState(false);
   const recRef = useRef<SR | null>(null);
   const startedAt = useRef(0);
   const mediaRef = useRef<MediaRecorder | null>(null);
@@ -412,8 +395,7 @@ function WordPractice({
   };
 
   const listen = () => {
-    const w = window as unknown as Record<string, (new () => SR) | undefined>;
-    const Ctor = w["SpeechRecognition"] ?? w["webkitSpeechRecognition"];
+    const Ctor = getRecognitionCtor();
     if (!Ctor) {
       setFeedback("unsupported");
       setShowSimulation(true);
@@ -539,17 +521,29 @@ function WordPractice({
           <div className="text-7xl" aria-hidden>
             {word.emoji}
           </div>
-          <div className="text-7xl font-extrabold tracking-wider text-primary sm:text-8xl">
+          <div
+            className={`font-extrabold tracking-wider text-primary sm:text-8xl ${word.text.length >= 5 ? "text-4xl" : word.text.length === 4 ? "text-5xl" : word.text.length === 3 ? "text-6xl" : "text-7xl"}`}
+          >
             {word.text}
           </div>
           <p className="text-lg font-semibold text-secondary-foreground">{word.phrase}</p>
-          <button
-            type="button"
-            onClick={speak}
-            className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-lg font-extrabold text-sun-foreground toy-shadow active:translate-y-1"
-          >
-            <Volume2 className="size-6" /> Nghe mẫu
-          </button>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={speak}
+              className="inline-flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-lg font-extrabold text-sun-foreground toy-shadow active:translate-y-1"
+            >
+              <Volume2 className="size-6" /> Nghe mẫu
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowDanhVan((v) => !v)}
+              aria-expanded={showDanhVan}
+              className={`inline-flex items-center gap-2 rounded-full border-4 px-4 py-2 text-lg font-extrabold transition-transform active:translate-y-1 ${showDanhVan ? "border-grass bg-grass/30 text-foreground" : "border-grass bg-card text-foreground"}`}
+            >
+              <SpellCheck2 className="size-6 text-grass" /> Đánh vần
+            </button>
+          </div>
         </div>
         <StepLink lessonId={lesson.id} target={index + 1} total={total} direction="next" />
       </div>
@@ -581,6 +575,8 @@ function WordPractice({
           Từ {index + 1}/{total}
         </span>
       </nav>
+
+      {showDanhVan && <DanhVanPanel word={word.text} />}
 
       <button
         type="button"

@@ -19,6 +19,7 @@ component, lib module, or DB table). Last reviewed: 2026-12-28.
   - `Fox.tsx` — cartoon fox mascot / mouth-shape model
   - `IslandIllustration.tsx` — map island artwork + state
   - `RiverGame.tsx` — mini-game: fox jumps the stream on a correct answer
+  - `DanhVanPanel.tsx` — "Đánh vần" (sound-it-out) exercise: speaks/checks each syllable part
 - `src/components/ui/` — shadcn-style Radix primitives (button, card, tabs, …). Reuse
   these; don't rebuild primitives.
 
@@ -28,8 +29,10 @@ component, lib module, or DB table). Last reviewed: 2026-12-28.
 | `lessons.ts` | Word bank — 11 vowels + 6 tones, mouth-shape tips |
 | `lesson-progress.ts` | Per-lesson progress + star calc |
 | `progress.ts` | Daily/tone progress persisted to **localStorage** (source of truth) |
-| `speech.ts` | Web Speech API (vi-VN) recognition + mic fallback path |
-| `pronounce.ts` | Text-to-speech playback of the target word |
+| `speech.ts` | Web Speech API (vi-VN) recognition helpers + mic fallback path |
+| `speech-recognition.ts` | Shared `SR` types + `getRecognitionCtor()` (used by `index.tsx` + `DanhVanPanel`) |
+| `pronounce.ts` | Word-match scoring: `isCorrectWord` (tone-insensitive, rejects sound-outs) |
+| `danh-van.ts` | Splits a syllable into âm đầu / vần / thanh → spoken đánh vần steps |
 | `error-capture.ts`, `error-page.ts`, `error-reporting.ts` | Error capture → console (swap for own telemetry) |
 | `utils.ts` | `cn()` + small helpers |
 

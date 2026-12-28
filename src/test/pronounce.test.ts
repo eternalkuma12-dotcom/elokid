@@ -36,6 +36,17 @@ describe("isCorrectWord", () => {
     expect(isCorrectWord("cá", "THỎ")).toBe(false);
     expect(isCorrectWord("đu.", "ĐU")).toBe(true);
   });
+  it("rejects a syllable-by-syllable sound-out that ends in the word", () => {
+    // "đánh vần": a tester spells the word out instead of saying it. The stream
+    // ends in "cá", but the stray syllables must stop it from counting.
+    expect(isCorrectWord("cờ a ca sắc cá", "CÁ")).toBe(false);
+    expect(isCorrectWord("ca sắc cá", "CÁ")).toBe(false);
+    expect(isCorrectWord("gờ a ga huyền gà", "GÀ")).toBe(false);
+  });
+  it("allows at most one natural lead-in word", () => {
+    expect(isCorrectWord("con cá", "CÁ")).toBe(true);
+    expect(isCorrectWord("con cá kìa", "CÁ")).toBe(false);
+  });
   it("still rejects a different vowel with the same base letters (horn kept, not a tone)", () => {
     expect(isCorrectWord("bo", "BƠ")).toBe(false);
     expect(isCorrectWord("bơ", "BO")).toBe(false);

@@ -38,12 +38,12 @@ npm run format   # Prettier
 ## Deploy (Cloudflare Workers)
 
 ```sh
-npm run build
-npx wrangler login              # one-time, opens a browser
-npx nitro deploy --prebuilt     # or: npx wrangler deploy
+npx wrangler login    # one-time, opens a browser
+npm run deploy        # vite build + wrangler deploy --name elokid
 ```
 
-This publishes a public URL at `https://tanstack-start-ts.<your-account>.workers.dev`.
+Live at **https://elokid.eternalkuma12.workers.dev**. (The worker name is pinned to
+`elokid` via the `deploy` script so repeat deploys update the same Worker.)
 
 ## Notes
 

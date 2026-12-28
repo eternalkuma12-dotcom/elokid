@@ -44,7 +44,8 @@ EloKid: Vietnamese pronunciation web-app for kids 3–8. Standalone project
 - `npm run build` — production build (must pass before deploy)
 - `npm run test` — Vitest once
 - `npm run lint` / `npm run format` — ESLint / Prettier
-- `npx nitro deploy --prebuilt` — deploy the built `.output` to Cloudflare
+- `npm run deploy` — build + deploy to Cloudflare (worker `elokid`,
+  live at https://elokid.eternalkuma12.workers.dev)
 
 ## Workflow: /verify-ui
 When asked to `/verify-ui`, or before any deploy, run this loop:

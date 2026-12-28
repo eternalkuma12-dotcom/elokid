@@ -2,10 +2,9 @@
 
 Tạo giao diện web-app học phát âm tiếng Việt tên là EloKid cho trẻ em 3-8 tuổi. Phong cách hoạt hình 2D tươi sáng (xanh dương nhạt, vàng ấm, cam). Gồm: tiêu đề 'EloKid - Bé Luyện Nói Vui' kèm thanh sao; bên trái là khung bật Webcam trực tiếp có vẽ điểm nhận diện vùng miệng và nhân vật chú cáo hoạt hình làm khẩu hình mẫu; bên phải là thẻ từ vựng kèm nút loa phát âm và nút Micro 'Bấm để nói' dùng Web Speech API tiếng Việt; phía dưới có mini-game chú cáo nhảy qua suối khi nói đúng.
 
-EloKid is a Vietnamese pronunciation-learning web app for children aged 3–8. It is a
-standalone project — Vite + React + TanStack Start + Tailwind CSS v4 — that builds to
-Cloudflare Workers. (It was originally scaffolded with Lovable; that dependency has been
-removed and the repo is now self-contained.)
+EloKid is a Vietnamese pronunciation-learning web app for children aged 3–8. It builds to
+Cloudflare Workers. It was first scaffolded with Lovable, but that dependency has been
+removed, so the repo now stands on its own.
 
 ## Tech stack
 
@@ -47,7 +46,7 @@ Live at **https://elokid.eternalkuma12.workers.dev**. (The worker name is pinned
 
 ## Notes
 
-- No database yet — all progress is stored in the browser via `localStorage`
+- No database yet; progress is saved in the browser via `localStorage`
   (`src/lib/progress.ts`).
 - See [ARCHITECTURE.md](ARCHITECTURE.md) for the route/component map and
   [CLAUDE.md](CLAUDE.md) for contributor conventions.

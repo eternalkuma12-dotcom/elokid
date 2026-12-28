@@ -1,13 +1,16 @@
 # CLAUDE.md — EloKid
 
-EloKid: Vietnamese pronunciation web-app for kids 3–8. **Lovable-managed** project.
-Read `AGENTS.md` for Lovable rules. Read `ARCHITECTURE.md` for the route/component map.
+EloKid: Vietnamese pronunciation web-app for kids 3–8. Standalone project
+(ejected from Lovable). Read `AGENTS.md` for project boundaries and
+`ARCHITECTURE.md` for the route/component map.
 
 ## Stack (do not change without being asked)
 - Vite 8 + React 19 + TypeScript (strict)
 - TanStack Start + TanStack Router (file-based routes in `src/routes/`)
 - Tailwind CSS v4 (`@tailwindcss/vite`), Radix UI, shadcn-style `src/components/ui/`
-- Vitest + Testing Library. Package manager: **bun** (fallback `npm`).
+- Vitest + Testing Library. Package manager: **npm** (`package-lock.json`).
+- Build targets **Cloudflare Workers** via Nitro (`cloudflare-module` preset);
+  `vite build` emits `.output/server/wrangler.json`.
 - This is NOT a Next.js app. Do not convert it.
 
 ## Token discipline (hard rules)
@@ -22,12 +25,12 @@ Read `AGENTS.md` for Lovable rules. Read `ARCHITECTURE.md` for the route/compone
    not touch it.
 4. Prefer editing existing files over adding new ones. No speculative abstractions.
 
-## Lovable boundaries (see AGENTS.md)
-- Never hand-edit `supabase/migrations/` or `drizzle/`, or any file whose header says
-  it is auto-generated. Ask Lovable for schema changes.
-- No secret values in the repo. Keep `LOVABLE_API_KEY` out of browser code.
-- Never force-push or rewrite pushed history — it corrupts Lovable's history.
-- Keep the connected branch in a working (building) state on every push.
+## Project boundaries (see AGENTS.md)
+- Do not hand-edit generated files or build output (`.output/`, `.wrangler/`).
+- No secret values in the repo. Use a git-ignored `.env` locally and Cloudflare
+  Worker secrets in production.
+- Never force-push or rewrite pushed history.
+- Keep `main` in a working (building) state on every push.
 
 ## Conventions
 - Routes are file-based; route path mirrors filename (`ban-do-hoc.tsx` → `/ban-do-hoc`).
@@ -37,19 +40,20 @@ Read `AGENTS.md` for Lovable rules. Read `ARCHITECTURE.md` for the route/compone
   mic-unsupported / denied fallback path working.
 
 ## Commands
-- `bun run dev` — dev server (Vite)
-- `bun run build` — production build (must pass before deploy)
-- `bun run test` — Vitest once
-- `bun run lint` / `bun run format` — ESLint / Prettier
+- `npm run dev` — dev server (Vite, port 8080)
+- `npm run build` — production build (must pass before deploy)
+- `npm run test` — Vitest once
+- `npm run lint` / `npm run format` — ESLint / Prettier
+- `npx nitro deploy --prebuilt` — deploy the built `.output` to Cloudflare
 
 ## Workflow: /verify-ui
 When asked to `/verify-ui`, or before any deploy, run this loop:
-1. Ensure a dev server is up: reuse one on the dev port if present, else `bun run dev`.
+1. Ensure a dev server is up: reuse one on the dev port if present, else `npm run dev`.
 2. With the Playwright MCP, open the affected route(s) and capture **desktop
    (1280×800)** and **mobile (iPhone 390×844)** screenshots.
 3. Check the browser console for errors/warnings on each route; report them.
 4. Fix any layout breakage, overflow, or runtime error found. Re-screenshot to confirm.
-5. Run `bun run lint` and `bun run test`, then `bun run build`.
+5. Run `npm run lint` and `npm run test`, then `npm run build`.
 6. Only report "verified" when build + tests pass AND screenshots are clean. If
    anything fails, say exactly what, with the output — never claim success on a skip.
 

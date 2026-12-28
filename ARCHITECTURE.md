@@ -30,7 +30,7 @@ component, lib module, or DB table). Last reviewed: 2026-12-28.
 | `progress.ts` | Daily/tone progress persisted to **localStorage** (source of truth) |
 | `speech.ts` | Web Speech API (vi-VN) recognition + mic fallback path |
 | `pronounce.ts` | Text-to-speech playback of the target word |
-| `error-capture.ts`, `error-page.ts`, `lovable-error-reporting.ts` | Error capture → Lovable |
+| `error-capture.ts`, `error-page.ts`, `error-reporting.ts` | Error capture → console (swap for own telemetry) |
 | `utils.ts` | `cn()` + small helpers |
 
 ## Hooks (`src/hooks/`)
@@ -38,8 +38,8 @@ component, lib module, or DB table). Last reviewed: 2026-12-28.
 
 ## Data / persistence
 - **No database / no `supabase/` dir yet.** All user progress lives in `localStorage`
-  (see `progress.ts` / `lesson-progress.ts`). If a backend is added via Lovable,
-  add a "DB tables" section here.
+  (see `progress.ts` / `lesson-progress.ts`). If a backend is added (TanStack
+  server routes + your own provider), add a "DB tables" section here.
 
 ## Tests
-- `src/test/` + colocated `*.test.ts(x)`. Run with `bun run test` (Vitest + jsdom).
+- `src/test/` + colocated `*.test.ts(x)`. Run with `npm run test` (Vitest + jsdom).

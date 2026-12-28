@@ -8,10 +8,24 @@ export function normalizeSpeechText(text: string): string {
     .replace(/\s+/g, " ");
 }
 
-/** Match a word alone or within a phrase, never a substring or a different tone. */
+// The five Vietnamese tone marks (sắc, huyền, hỏi, ngã, nặng) as combining
+// characters. Base-letter diacritics — circumflex (â ê ô), breve (ă) and horn
+// (ơ ư) — are deliberately left out so "bơ" never collapses into "bo".
+const TONE_MARKS = /[\u0300\u0301\u0303\u0309\u0323]/g;
+
+/** Drop tone marks only, so "cá", "cà" and "ca" all read as the base "ca". */
+export function stripTones(text: string): string {
+  return text.normalize("NFD").replace(TONE_MARKS, "").normalize("NFC");
+}
+
+/**
+ * Match a word alone or within a phrase, never a substring. Tones are ignored:
+ * the Web Speech recognizer drops or mishears the tone on an isolated child's
+ * syllable too often to fail a correctly pronounced word on it.
+ */
 export function isCorrectWord(transcript: string, target: string): boolean {
-  const heard = normalizeSpeechText(transcript);
-  const expected = normalizeSpeechText(target);
+  const heard = stripTones(normalizeSpeechText(transcript));
+  const expected = stripTones(normalizeSpeechText(target));
   if (!expected) return false;
   return heard === expected || ` ${heard} `.includes(` ${expected} `);
 }

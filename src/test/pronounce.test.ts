@@ -18,16 +18,26 @@ describe("isCorrectWord", () => {
     expect(isCorrectWord("Cá", "CÁ")).toBe(true);
     expect(isCorrectWord("CÁ", "CÁ")).toBe(true);
   });
-  it("rejects other tones", () => {
-    expect(isCorrectWord("ca", "CÁ")).toBe(false);
-    expect(isCorrectWord("cà", "CÁ")).toBe(false);
+  it("accepts the right sound even when the recognizer drops or changes the tone", () => {
+    // The vi-VN recognizer often loses the tone on an isolated child's syllable.
+    expect(isCorrectWord("ca", "CÁ")).toBe(true);
+    expect(isCorrectWord("cà", "CÁ")).toBe(true);
+    expect(isCorrectWord("ga", "GÀ")).toBe(true);
+    expect(isCorrectWord("ba", "BÀ")).toBe(true);
+    expect(isCorrectWord("con ga", "GÀ")).toBe(true);
+    expect(isCorrectWord("nha", "NHÀ")).toBe(true);
+  });
+  it("still rejects a substring even once tones are ignored", () => {
+    expect(isCorrectWord("cac", "CÁ")).toBe(false);
+    expect(isCorrectWord("nhanh", "NHÀ")).toBe(false);
   });
   it("checks the word of the current lesson, not only CÁ", () => {
     expect(isCorrectWord("con thỏ", "THỎ")).toBe(true);
     expect(isCorrectWord("cá", "THỎ")).toBe(false);
     expect(isCorrectWord("đu.", "ĐU")).toBe(true);
   });
-  it("rejects a different vowel with the same letters", () => {
+  it("still rejects a different vowel with the same base letters (horn kept, not a tone)", () => {
     expect(isCorrectWord("bo", "BƠ")).toBe(false);
+    expect(isCorrectWord("bơ", "BO")).toBe(false);
   });
 });

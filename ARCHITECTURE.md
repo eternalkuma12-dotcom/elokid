@@ -32,6 +32,7 @@ component, lib module, or DB table). Last reviewed: 2026-12-28.
 | `speech.ts` | Web Speech API (vi-VN) recognition helpers + mic fallback path |
 | `speech-recognition.ts` | Shared `SR` types + `getRecognitionCtor()` (used by `index.tsx` + `DanhVanPanel`) |
 | `pronounce.ts` | Word-match scoring: `isCorrectWord` (tone-insensitive, rejects sound-outs) |
+| `speak.ts` | Plays bundled Vietnamese clips from `public/audio/` (VNI file names); new words need a clip |
 | `danh-van.ts` | Splits a syllable into âm đầu / vần / thanh → spoken đánh vần steps |
 | `error-capture.ts`, `error-page.ts`, `error-reporting.ts` | Error capture → console (swap for own telemetry) |
 | `utils.ts` | `cn()` + small helpers |

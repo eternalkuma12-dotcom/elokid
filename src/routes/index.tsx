@@ -18,6 +18,7 @@ import { WebcamPanel } from "../components/elokid/WebcamPanel";
 import { RiverGame } from "../components/elokid/RiverGame";
 import { ArticulationCard } from "../components/elokid/ArticulationCard";
 import { isCorrectWord } from "../lib/pronounce";
+import { speakVietnamese } from "../lib/speak";
 import { DanhVanPanel } from "../components/elokid/DanhVanPanel";
 import { getRecognitionCtor, type SR } from "../lib/speech-recognition";
 import { shouldOfferSpeechSimulation } from "../lib/speech";
@@ -366,27 +367,9 @@ function WordPractice({
   }, []);
 
   const speak = () => {
-    if (!("speechSynthesis" in window)) return;
-    let spoken = false;
-    const say = () => {
-      if (spoken) return;
-      spoken = true;
-      const u = new SpeechSynthesisUtterance(word.text.toLowerCase());
-      u.lang = "vi-VN";
-      u.rate = 0.7;
-      const vi = speechSynthesis.getVoices().find((v) => v.lang.startsWith("vi"));
-      if (vi) u.voice = vi;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    };
-    // Chrome loads voices asynchronously: on the first tap the list can be empty,
-    // so wait for voiceschanged once to pick the Vietnamese voice.
-    if (speechSynthesis.getVoices().length === 0) {
-      speechSynthesis.addEventListener("voiceschanged", say, { once: true });
-      setTimeout(say, 250); // Fallback in case the event never fires.
-    } else {
-      say();
-    }
+    void speakVietnamese(word.text).then((played) => {
+      if (!played) toast("Chưa phát được âm thanh. Bé thử lại nhé!", { id: "speak-fail" });
+    });
   };
 
   const win = (seconds: number) => {

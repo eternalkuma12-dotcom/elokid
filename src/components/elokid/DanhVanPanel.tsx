@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronRight, Mic, PartyPopper, SkipForward, Volume2 } from "lucide-react";
 import { syllableSteps } from "../../lib/danh-van";
+import { toast } from "sonner";
 import { isCorrectWord } from "../../lib/pronounce";
+import { speakVietnamese } from "../../lib/speak";
 import { getRecognitionCtor, type SR } from "../../lib/speech-recognition";
 
 type Feedback = "" | "ok" | "retry" | "unsupported" | "denied";
@@ -48,25 +50,9 @@ export function DanhVanPanel({ word }: { word: string }) {
   const finished = stepIndex >= steps.length;
 
   const speak = (text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    let spoken = false;
-    const say = () => {
-      if (spoken) return;
-      spoken = true;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "vi-VN";
-      u.rate = 0.6;
-      const vi = speechSynthesis.getVoices().find((v) => v.lang.startsWith("vi"));
-      if (vi) u.voice = vi;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    };
-    if (speechSynthesis.getVoices().length === 0) {
-      speechSynthesis.addEventListener("voiceschanged", say, { once: true });
-      setTimeout(say, 250);
-    } else {
-      say();
-    }
+    void speakVietnamese(text).then((played) => {
+      if (!played) toast("Chưa phát được âm thanh. Bé thử lại nhé!", { id: "speak-fail" });
+    });
   };
 
   // Moves on from one specific step, so a delayed "correct" and a tap on "Bỏ qua"
